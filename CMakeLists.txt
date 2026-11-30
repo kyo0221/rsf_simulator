@@ -11,6 +11,7 @@ find_package(nmea_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rosgraph_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 add_executable(clock_throttle src/clock_throttle.cpp)
 target_link_libraries(clock_throttle rclcpp::rclcpp ${rosgraph_msgs_TARGETS})
@@ -36,6 +37,13 @@ foreach(world tsukuba tsudanuma)
     EXPECTED_HASH SHA256=${MESH_SHA256_${world}} SHOW_PROGRESS)
   if(NOT EXISTS ${extract_dir}/meshes)
     file(ARCHIVE_EXTRACT INPUT ${archive} DESTINATION ${extract_dir})
+  endif()
+  if(world STREQUAL "tsukuba" AND NOT EXISTS ${extract_dir}/meshes/terrain_textured.obj)
+    # 航空写真を貼るための UV 付きメッシュ (model.sdf の terrain_visual が使う)
+    execute_process(
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/make_tsukuba_aerial.py --obj
+        ${extract_dir}/meshes/terrain.obj ${extract_dir}/meshes/terrain_textured.obj
+      COMMAND_ERROR_IS_FATAL ANY)
   endif()
   install(DIRECTORY ${extract_dir}/meshes DESTINATION share/${PROJECT_NAME}/models/${world})
 endforeach()
