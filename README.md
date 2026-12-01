@@ -25,6 +25,14 @@ ros2 launch rsf_simulator rsf_simulator.launch.py
 ros2 launch rsf_simulator rsf_simulator.launch.py world:=tsudanuma
 ```
 
+### つくばの地面テクスチャの作り直し
+
+`world:=tsukuba` の地面は、国土地理院の航空写真に点群の反射強度で白線などを足した高精度テクスチャ（0.05 m/px、`models/tsukuba/materials/textures/tsukuba_aerial.jpg`）で、リポジトリに含まれている。作り直すときだけ次の手順を行う。
+
+1. 高密度点群 `cleaned_dense_2p5cm_tsukuba_jgd2024_intensity.pcd`（2.5 cm、約 2 GB）を [map_tc26_gnss_ise-robotics](https://github.com/raucha/tc-datasets/tree/add-map) から入手し、`~/.cache/tc26_map/` に置く。
+2. `python3 scripts/make_tsukuba_aerial.py [DENSE_PCD]`（要 numpy, opencv-python。空きメモリ 10 GB 程度）
+3. `colcon build --packages-select rsf_simulator` で install 先へ反映する。
+
 ## boxF を起動
 
 `robot:=boxf` で boxF の spawn と ROS bridge も起動する。ロボット記述と TF は `rsf_bringup` 側で起動する。
